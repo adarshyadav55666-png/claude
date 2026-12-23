@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101b2d">
+  <title>Adarsh City 3D</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-synthesis: none;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      overflow: hidden;
+      background: #101b2d;
+      color: #fff;
+    }
+
+    canvas { display: block; }
+
+    .hud {
+      position: fixed;
+      z-index: 2;
+      top: 20px;
+      left: 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      pointer-events: none;
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 46px;
+      height: 46px;
+      place-items: center;
+      border: 1px solid #ffffff35;
+      border-radius: 15px;
+      background: #17283bd9;
+      box-shadow: 0 8px 26px #0003;
+      font-size: 23px;
+    }
+
+    .brand { font-size: 13px; font-weight: 850; letter-spacing: .16em; }
+    .subtitle { margin-top: 3px; color: #b7c8d9; font-size: 11px; letter-spacing: .08em; }
+
+    .score-card {
+      position: fixed;
+      z-index: 2;
+      top: 20px;
+      right: 20px;
+      min-width: 132px;
+      padding: 11px 16px;
+      border: 1px solid #ffffff20;
+      border-radius: 14px;
+      background: #17283bd9;
+      box-shadow: 0 8px 26px #0003;
+      text-align: right;
+      pointer-events: none;
+    }
+
+    .score-label { color: #b7c8d9; font-size: 10px; font-weight: 750; letter-spacing: .14em; }
+    .score-value { margin-top: 2px; color: #ffd44d; font-size: 25px; font-weight: 850; line-height: 1; }
+
+    .objective {
+      position: fixed;
+      z-index: 2;
+      top: 91px;
+      right: 20px;
+      color: #e2edf7;
+      font-size: 12px;
+      text-shadow: 0 2px 6px #0008;
+      pointer-events: none;
+    }
+
+    .bottom-bar {
+      position: fixed;
+      z-index: 2;
+      right: 20px;
+      bottom: 20px;
+      left: 20px;
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+
+    .hint {
+      padding: 11px 14px;
+      border: 1px solid #ffffff20;
+      border-radius: 12px;
+      background: #17283bd9;
+      color: #c6d6e5;
+      font-size: 11px;
+      line-height: 1.7;
+    }
+
+    .key {
+      display: inline-block;
+      min-width: 21px;
+      margin-right: 2px;
+      padding: 0 5px;
+      border: 1px solid #ffffff30;
+      border-radius: 5px;
+      background: #ffffff10;
+      color: white;
+      font-size: 10px;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .status { color: #d7e6f4; font-size: 11px; text-align: right; text-shadow: 0 2px 6px #0008; }
+    .progress { color: #ffd44d; font-size: 12px; font-weight: 800; }
+
+    .screen {
+      position: fixed;
+      z-index: 5;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: linear-gradient(120deg, #091323b8, #101b2d79);
+      backdrop-filter: blur(5px);
+    }
+
+    .dialog {
+      width: min(440px, 100%);
+      padding: 34px;
+      border: 1px solid #ffffff25;
+      border-radius: 24px;
+      background: linear-gradient(145deg, #1d3048f5, #111e30f5);
+      box-shadow: 0 28px 90px #0008;
+      text-align: center;
+    }
+
+    .eyebrow { color: #80d9c4; font-size: 10px; font-weight: 850; letter-spacing: .2em; }
+    h1 { margin: 10px 0 9px; font-size: clamp(29px, 7vw, 42px); letter-spacing: -.045em; }
+    .description { margin: 0 auto 22px; max-width: 330px; color: #c1d0df; font-size: 14px; line-height: 1.6; }
+
+    .play-button {
+      width: 100%;
+      min-height: 49px;
+      border: 0;
+      border-radius: 13px;
+      background: linear-gradient(100deg, #77e0bd, #49caaa);
+      color: #09241f;
+      cursor: pointer;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 900;
+      transition: transform .15s, filter .15s;
+    }
+
+    .play-button:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .play-button:focus-visible { outline: 3px solid white; outline-offset: 3px; }
+
+    .mobile-controls {
+      position: fixed;
+      z-index: 3;
+      right: 20px;
+      bottom: 22px;
+      display: none;
+      grid-template-columns: repeat(3, 48px);
+      grid-template-rows: repeat(2, 44px);
+      gap: 5px;
+      pointer-events: auto;
+    }
+
+    .mobile-controls button {
+      border: 1px solid #ffffff45;
+      border-radius: 12px;
+      background: #17283bd9;
+      color: white;
+      font-size: 18px;
+      touch-action: none;
+    }
+
+    .mobile-controls [data-key="w"] { grid-column: 2; }
+    .mobile-controls [data-key="a"] { grid-column: 1; grid-row: 2; }
+    .mobile-controls [data-key="s"] { grid-column: 2; grid-row: 2; }
+    .mobile-controls [data-key="d"] { grid-column: 3; grid-row: 2; }
+
+    @media (pointer: coarse) {
+      .mobile-controls { display: grid; }
+      .hint { max-width: 190px; }
+    }
+
+    @media (max-width: 520px) {
+      .hud { top: 14px; left: 14px; gap: 9px; }
+      .brand-mark { width: 40px; height: 40px; }
+      .score-card { top: 14px; right: 14px; min-width: 105px; padding: 9px 12px; }
+      .objective { top: 72px; right: 14px; font-size: 10px; }
+      .bottom-bar { right: 14px; bottom: 14px; left: 14px; }
+      .status { display: none; }
+      .hint { font-size: 10px; }
+      .dialog { padding: 28px 22px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hud" aria-label="Game title">
+    <div class="brand-mark" aria-hidden="true">🌆</div>
+    <div>
+      <div class="brand">ADARSH CITY</div>
+      <div class="subtitle">A LITTLE CITY, A BIG ADVENTURE</div>
+    </div>
+  </header>
+
+  <div class="score-card" aria-live="polite">
+    <div class="score-label">COINS</div>
+    <div class="score-value"><span id="score">0</span><span style="color:#ffffff70;font-size:15px"> / 20</span></div>
+  </div>
+  <div class="objective" id="objective">Find every coin in the city</div>
+
+  <div class="bottom-bar">
+    <div class="hint">
+      <span class="key">W</span><span class="key">A</span><span class="key">S</span><span class="key">D</span>
+      or <span class="key">↑</span><span class="key">←</span><span class="key">↓</span><span class="key">→</span>
+      &nbsp; Move<br>
+      <span class="key">SHIFT</span> &nbsp; Sprint &nbsp; · &nbsp; Collect all 20 coins
+    </div>
+    <div class="status">
+      CITY EXPLORER<br>
+      <span class="progress"><span id="remaining">20</span> COINS LEFT</span>
+    </div>
+  </div>
+
+  <div class="mobile-controls" aria-label="Touch movement controls">
+    <button type="button" data-key="w" aria-label="Move forward">▲</button>
+    <button type="button" data-key="a" aria-label="Move left">◀</button>
+    <button type="button" data-key="s" aria-label="Move backward">▼</button>
+    <button type="button" data-key="d" aria-label="Move right">▶</button>
+  </div>
+
+  <div class="screen" id="screen">
+    <section class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
+      <div class="eyebrow">WELCOME TO YOUR CITY</div>
+      <h1 id="dialog-title">Ready to explore?</h1>
+      <p class="description" id="dialog-description">Wander through the streets, collect all 20 golden coins, and make Adarsh City yours.</p>
+      <button class="play-button" id="play-button" type="button">START EXPLORING&nbsp; →</button>
+    </section>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x87ceeb);
+    scene.fog = new THREE.Fog(0x87ceeb, 65, 190);
+
+    const camera = new THREE.PerspectiveCamera(65, window.innerWidth / window.innerHeight, 0.1, 320);
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.outputEncoding = THREE.sRGBEncoding;
+    document.body.appendChild(renderer.domElement);
+
+    scene.add(new THREE.HemisphereLight(0xe4f6ff, 0x53604a, 1.5));
+    const sun = new THREE.DirectionalLight(0xfff3d4, 2.2);
+    sun.position.set(-35, 65, 25);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.camera.left = -110;
+    sun.shadow.camera.right = 110;
+    sun.shadow.camera.top = 110;
+    sun.shadow.camera.bottom = -110;
+    scene.add(sun);
+
+    const ground = new THREE.Mesh(
+      new THREE.PlaneGeometry(250, 250),
+      new THREE.MeshStandardMaterial({ color: 0x4c985e, roughness: 1 })
+    );
+    ground.rotation.x = -Math.PI / 2;
+    ground.receiveShadow = true;
+    scene.add(ground);
+
+    function addRoad(x, z, width, depth) {
+      const asphalt = new THREE.Mesh(
+        new THREE.BoxGeometry(width, 0.16, depth),
+        new THREE.MeshStandardMaterial({ color: 0x343b46, roughness: 0.95 })
+      );
+      asphalt.position.set(x, 0.06, z);
+      asphalt.receiveShadow = true;
+      scene.add(asphalt);
+    }
+
+    addRoad(0, 0, 14, 230);
+    addRoad(-35, 0, 8, 230);
+    addRoad(35, 0, 8, 230);
+    addRoad(0, -40, 230, 8);
+    addRoad(0, 40, 230, 8);
+
+    const lineMaterial = new THREE.MeshBasicMaterial({ color: 0xf6e6a3 });
+    for (let z = -112; z < 112; z += 10) {
+      const line = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.025, 4), lineMaterial);
+      line.position.set(0, 0.15, z);
+      scene.add(line);
+    }
+
+    const windowMaterial = new THREE.MeshStandardMaterial({
+      color: 0x9fe5ee,
+      emissive: 0x326373,
+      emissiveIntensity: 0.28,
+      roughness: 0.35
+    });
+
+    function building(x, z, width, height, depth, color) {
+      const structure = new THREE.Mesh(
+        new THREE.BoxGeometry(width, height, depth),
+        new THREE.MeshStandardMaterial({ color, roughness: 0.82 })
+      );
+      structure.position.set(x, height / 2, z);
+      structure.castShadow = true;
+      structure.receiveShadow = true;
+      scene.add(structure);
+
+      for (let y = 2.2; y < height - 1; y += 3.2) {
+        for (let offset = -width / 2 + 1.1; offset < width / 2 - 0.5; offset += 2.3) {
+          const windowMesh = new THREE.Mesh(new THREE.BoxGeometry(0.85, 1.2, 0.08), windowMaterial);
+          windowMesh.position.set(x + offset, y, z + depth / 2 + 0.05);
+          scene.add(windowMesh);
+        }
+      }
+
+      const roof = new THREE.Mesh(
+        new THREE.BoxGeometry(width + 0.3, 0.25, depth + 0.3),
+        new THREE.MeshStandardMaterial({ color: 0x394252, roughness: 0.9 })
+      );
+      roof.position.set(x, height + 0.12, z);
+      roof.castShadow = true;
+      scene.add(roof);
+    }
+
+    const colors = [0xc5cbd0, 0x8999a8, 0xe0c9a6, 0x7d8491, 0xa6b8ad, 0xc98e72];
+    for (let i = -5; i <= 5; i++) {
+      for (let j = -5; j <= 5; j++) {
+        if (Math.abs(i) < 1 || Math.abs(j) < 1) continue;
+        const x = i * 18;
+        const z = j * 18;
+        const height = 13 + Math.random() * 23;
+        const color = colors[Math.floor(Math.random() * colors.length)];
+        building(x, z, 12, height, 12, color);
+      }
+    }
+
+    function makePerson() {
+      const person = new THREE.Group();
+      const body = new THREE.Mesh(
+        new THREE.BoxGeometry(0.9, 1.25, 0.55),
+        new THREE.MeshStandardMaterial({ color: 0x1d5260, roughness: 0.75 })
+      );
+      body.position.y = 1.55;
+      body.castShadow = true;
+      person.add(body);
+
+      const head = new THREE.Mesh(
+        new THREE.SphereGeometry(0.36, 20, 16),
+        new THREE.MeshStandardMaterial({ color: 0xe5b28a, roughness: 0.8 })
+      );
+      head.position.y = 2.42;
+      head.castShadow = true;
+      person.add(head);
+
+      const legs = new THREE.Mesh(
+        new THREE.BoxGeometry(0.72, 0.85, 0.46),
+        new THREE.MeshStandardMaterial({ color: 0x26314f, roughness: 0.8 })
+      );
+      legs.position.y = 0.52;
+      legs.castShadow = true;
+      person.add(legs);
+      return person;
+    }
+
+    const player = makePerson();
+    player.position.set(0, 0, 12);
+    scene.add(player);
+
+    const coins = [];
+    for (let i = 0; i < 20; i++) {
+      const coin = new THREE.Group();
+      const ring = new THREE.Mesh(
+        new THREE.TorusGeometry(0.48, 0.14, 12, 24),
+        new THREE.MeshStandardMaterial({
+          color: 0xffc928,
+          emissive: 0x704300,
+          emissiveIntensity: 0.45,
+          metalness: 0.7,
+          roughness: 0.28
+        })
+      );
+      coin.add(ring);
+      const center = new THREE.Mesh(
+        new THREE.SphereGeometry(0.13, 12, 12),
+        new THREE.MeshStandardMaterial({ color: 0xffe98a, emissive: 0x8c5a00, emissiveIntensity: 0.45 })
+      );
+      coin.add(center);
+      coin.position.set((Math.random() - 0.5) * 9, 1.45, -8 - Math.random() * 125);
+      scene.add(coin);
+      coins.push(coin);
+    }
+
+    const scoreElement = document.getElementById("score");
+    const remainingElement = document.getElementById("remaining");
+    const objectiveElement = document.getElementById("objective");
+    const screen = document.getElementById("screen");
+    const playButton = document.getElementById("play-button");
+    const dialogTitle = document.getElementById("dialog-title");
+    const dialogDescription = document.getElementById("dialog-description");
+    const keys = new Set();
+    let score = 0;
+    let running = false;
+    let lastTime = 0;
+
+    function setKey(event, pressed) {
+      const key = event.key.toLowerCase();
+      if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(key)) {
+        event.preventDefault();
+      }
+      if (pressed) keys.add(key);
+      else keys.delete(key);
+    }
+
+    document.addEventListener("keydown", event => setKey(event, true));
+    document.addEventListener("keyup", event => setKey(event, false));
+    window.addEventListener("blur", () => keys.clear());
+
+    document.querySelectorAll(".mobile-controls button").forEach(button => {
+      const key = button.dataset.key;
+      button.addEventListener("pointerdown", event => {
+        event.preventDefault();
+        button.setPointerCapture(event.pointerId);
+        keys.add(key);
+      });
+      const release = () => keys.delete(key);
+      button.addEventListener("pointerup", release);
+      button.addEventListener("pointercancel", release);
+      button.addEventListener("lostpointercapture", release);
+    });
+
+    function beginGame() {
+      score = 0;
+      scoreElement.textContent = "0";
+      remainingElement.textContent = String(coins.length);
+      objectiveElement.textContent = "Find every coin in the city";
+      dialogTitle.textContent = "Ready to explore?";
+      dialogDescription.textContent = "Wander through the streets, collect all 20 golden coins, and make Adarsh City yours.";
+      playButton.innerHTML = "START EXPLORING&nbsp; →";
+      coins.forEach(coin => {
+        coin.visible = true;
+      });
+      player.position.set(0, 0, 12);
+      player.rotation.y = 0;
+      keys.clear();
+      running = true;
+      screen.hidden = true;
+      lastTime = performance.now();
+    }
+
+    playButton.addEventListener("click", beginGame);
+
+    function animate(time) {
+      requestAnimationFrame(animate);
+      const delta = Math.min((time - lastTime) / 1000, 0.05);
+      lastTime = time;
+
+      if (running) {
+        let moveX = 0;
+        let moveZ = 0;
+        if (keys.has("w") || keys.has("arrowup")) moveZ -= 1;
+        if (keys.has("s") || keys.has("arrowdown")) moveZ += 1;
+        if (keys.has("a") || keys.has("arrowleft")) moveX -= 1;
+        if (keys.has("d") || keys.has("arrowright")) moveX += 1;
+
+        const moving = moveX !== 0 || moveZ !== 0;
+        if (moving) {
+          const length = Math.hypot(moveX, moveZ);
+          moveX /= length;
+          moveZ /= length;
+          const speed = keys.has("shift") ? 16 : 9;
+          player.position.x += moveX * speed * delta;
+          player.position.z += moveZ * speed * delta;
+          player.rotation.y = Math.atan2(moveX, moveZ);
+        }
+
+        player.position.x = THREE.MathUtils.clamp(player.position.x, -108, 108);
+        player.position.z = THREE.MathUtils.clamp(player.position.z, -108, 108);
+
+        coins.forEach(coin => {
+          if (!coin.visible) return;
+          coin.rotation.y += delta * 1.7;
+          coin.position.y = 1.45 + Math.sin(time * 0.002 + coin.position.z) * 0.13;
+          if (player.position.distanceTo(coin.position) < 2.1) {
+            coin.visible = false;
+            score += 1;
+            scoreElement.textContent = String(score);
+            remainingElement.textContent = String(coins.length - score);
+            if (score === coins.length) {
+              running = false;
+              dialogTitle.textContent = "City champion!";
+              dialogDescription.textContent = "You found every coin in Adarsh City. Ready for another adventure?";
+              playButton.textContent = "PLAY AGAIN  →";
+              screen.hidden = false;
+            }
+          }
+        });
+      }
+
+      const target = new THREE.Vector3(player.position.x, 8, player.position.z + 13);
+      camera.position.lerp(target, 1 - Math.exp(-4.5 * delta));
+      camera.lookAt(player.position.x, 1.35, player.position.z - 1);
+      renderer.render(scene, camera);
+    }
+
+    requestAnimationFrame(animate);
+
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    });
+  </script>
+</body>
+</html>
